@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>اختبار الصيدلة الشامل</title>
+    <style>
+        :root {
+            --primary-color: #007bff;
+            --success-color: #28a745;
+            --success-bg: #d4edda;
+            --danger-color: #dc3545;
+            --danger-bg: #f8d7da;
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --text-color: #333333;
+            --border-color: #dddddd;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding: 10px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        /* تحسين الهيدر ليعمل على الهاتف بدون تغطية الشاشة */
+        header {
+            background-color: var(--card-bg);
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: var(--primary-color);
+        }
+
+        .progress-wrapper {
+            margin-bottom: 15px;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 10px;
+            background-color: #e9ecef;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background-color: var(--primary-color);
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        .stat-item {
+            padding: 5px 12px;
+            border-radius: 15px;
+            background-color: #f8f9fa;
+        }
+
+        .stat-correct { color: var(--success-color); }
+        .stat-wrong { color: var(--danger-color); }
+
+        .question-card {
+            background-color: var(--card-bg);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+            direction: ltr;
+            text-align: left;
+            word-wrap: break-word;
+        }
+
+        .question-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+
+        .options-list {
+            list-style: none;
+        }
+
+        .option-item {
+            margin-bottom: 10px;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: flex-start; /* لضبط النصوص المتعددة الأسطر */
+            padding: 12px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 1rem;
+            -webkit-tap-highlight-color: transparent; /* إزالة اللون الأزرق عند اللمس في الهاتف */
+        }
+
+        .option-label:hover {
+            background-color: #f8f9fa;
+        }
+
+        .option-label input[type="radio"] {
+            margin-right: 12px;
+            margin-top: 5px; /* ضبط محاذاة الراديو مع السطر الأول */
+            flex-shrink: 0; /* منع تصغير الراديو */
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        /* حالات الإجابة */
+        .option-label.correct {
+            background-color: var(--success-bg);
+            border-color: var(--success-color);
+            color: #155724;
+            font-weight: bold;
+        }
+
+        .option-label.wrong {
+            background-color: var(--danger-bg);
+            border-color: var(--danger-color);
+            color: #721c24;
+        }
+
+        .option-label.disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+            pointer-events: none; /* منع النقر المزدوج تماماً */
+        }
+
+        .final-results-card {
+            background-color: var(--card-bg);
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            text-align: center;
+            margin-top: 30px;
+            display: none;
+        }
+
+        .final-results-card h2 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .result-details {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+            gap: 10px;
+        }
+
+        .result-percentage {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+        }
+
+        .btn-restart {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1.1rem;
+            border-radius: 25px;
+            cursor: pointer;
+            width: 100%;
+            max-width: 300px;
+            font-weight: bold;
+        }
+
+        .btn-restart:hover {
+            background-color: #0056b3;
+        }
+
+        /* استعلامات الوسائط (Media Queries) للهواتف الصغيرة */
+        @media (max-width: 480px) {
+            body { padding: 5px; }
+            .question-card { padding: 15px; }
+            .option-label { padding: 10px; font-size: 0.95rem; }
+            h1 { font-size: 1.3rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>اختبار الصيدلة</h1>
+        <div class="progress-wrapper">
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+        </div>
+        <div class="stats">
+            <div class="stat-item" id="answered-count">تمت الإجابة: 0 / 0</div>
+            <div class="stat-item stat-correct" id="correct-count">صحيحة: 0</div>
+            <div class="stat-item stat-wrong" id="wrong-count">خاطئة: 0</div>
+        </div>
+    </header>
+
+    <main id="quiz-container">
+        </main>
+
+    <div class="final-results-card" id="final-results">
+        <h2>النتيجة النهائية</h2>
+        <div class="result-percentage" id="result-percentage">0%</div>
+        <div class="result-details">
+            <div class="stat-correct">الصحيحة: <span id="final-correct">0</span></div>
+            <div class="stat-wrong">الخاطئة: <span id="final-wrong">0</span></div>
+            <div>المجموع: <span id="final-total">0</span></div>
+        </div>
+        <button class="btn-restart" onclick="restartQuiz()">إعادة الاختبار (Restart)</button>
+    </div>
+</div>
+
+<script>
+    // قاعدة بيانات الأسئلة
+    const questionsData = [
+        {
+            q: "Which of the following is NOT a component of pharmaceutical care?",
+            options: ["Patient counseling", "Monitoring therapy outcomes", "Diagnosing diseases", "Preventing medication errors"],
+            answer: "Diagnosing diseases"
+        },
+        {
+            q: "Which of the following is an example of a prescribing error?",
+            options: ["Patient forgets dose", "Pharmacist gives wrong label", "Doctor gives contraindicated drug", "Nurse skips medication"],
+            answer: "Doctor gives contraindicated drug"
+        },
+        {
+            q: "Patient non-adherence refers to:",
+            options: ["Wrong drug prescription", "Incorrect dispensing", "Failure to follow treatment regimen", "Drug toxicity"],
+            answer: "Failure to follow treatment regimen"
+        },
+        {
+            q: "Which of the following factors affect the absorption of drugs from the gastrointestinal tract (GIT)?",
+            options: ["pH-dependent passive diffusion", "Gastric emptying time", "Renal clearance", "Both a and b"],
+            answer: "Both a and b"
+        },
+        {
+            q: "Why do premature infants have an elevated gastric pH?",
+            options: ["Due to increased acid secretion", "Due to immature acid secretion", "Due to increased bile salt production", "Due to rapid gastric emptying"],
+            answer: "Due to immature acid secretion"
+        },
+        {
+            q: "Which patient-specific factor can affect drug distribution?",
+            options: ["physicochemical properties of the drug", "Protein binding in plasma", "Partition co-efficient", "All correct"],
+            answer: "Protein binding in plasma"
+        },
+        {
+            q: "How does gentamicin's volume of distribution (Vd) compare between neonates and adults? (gentamicin is hydrophilic drug)",
+            options: ["It is higher in neonates than in adults", "It is lower in neonates than in adults", "It is the same in both", "It varies randomly depending on weight"],
+            answer: "It is higher in neonates than in adults"
+        },
+        {
+            q: "Why can infants tolerate higher doses of acetaminophen compared to adults?",
+            options: ["They have a higher metabolic rate", "Their dealkylation pathway is fully developed", "The sulfation pathway compensates for impaired oxidation", "None of the above"],
+            answer: "The sulfation pathway compensates for impaired oxidation"
+        },
+        {
+            q: "Which of the following drug classes elderly patients should take smaller doses than adult?",
+            options: ["Terbutaline", "Propranolol", "Warfarin and heparin", "Vasodilators (Hydralazine)"],
+            answer: "Warfarin and heparin"
+        },
+        {
+            q: "Cancer patient wants to take meperidine (basic drug), he must take:",
+            options: ["High dose", "Low dose"],
+            answer: "High dose"
+        },
+        {
+            q: "Plasma protein binding in neonates is:",
+            options: ["Increased", "Similar to adults", "Decreased", "Absent"],
+            answer: "Decreased"
+        },
+        {
+            q: "Premature infants may require a larger loading dose of phenobarbital because:",
+            options: ["Increased plasma protein binding", "Increased volume of distribution", "Increased hepatic metabolism", "Increased renal elimination"],
+            answer: "Increased volume of distribution"
+        },
+        {
+            q: "Which metabolic pathway is well developed in infants?",
+            options: ["Oxidation", "Glucuronidation", "Sulfation", "Dealkylation"],
+            answer: "Sulfation"
+        },
+        {
+            q: "Which metabolic pathway is undeveloped in infants?",
+            options: ["Sulfation", "Glucuronidation", "Acetylation", "Reduction"],
+            answer: "Glucuronidation"
+        },
+        {
+            q: "Infants can tolerate higher doses of acetaminophen because:",
+            options: ["Glucuronidation is increased", "Sulfation compensates for impaired glucuronidation", "Renal clearance is increased", "Oxidation is enhanced"],
+            answer: "Sulfation compensates for impaired glucuronidation"
+        },
+        {
+            q: "Gray baby syndrome is associated with:",
+            options: ["Digoxin", "Acetaminophen", "Chloramphenicol", "Gentamicin"],
+            answer: "Chloramphenicol"
+        },
+        {
+            q: "The cause of chloramphenicol-induced gray baby syndrome is:",
+            options: ["Increased renal clearance", "Increased protein binding", "Decreased metabolism by glucuronyl transferase", "Increased hepatic blood flow"],
+            answer: "Decreased metabolism by glucuronyl transferase"
+        },
+        {
+            q: "Doses of phenobarbital and phenytoin should be decreased in premature infants because:",
+            options: ["Oxidation is impaired", "Sulfation is impaired", "Glucuronidation is increased", "Renal elimination is increased"],
+            answer: "Oxidation is impaired"
+        },
+        {
+            q: "A child with asthma usually requires higher weight-based doses of:",
+            options: ["Propranolol", "Digoxin", "Theophylline", "Diazepam"],
+            answer: "Theophylline"
+        },
+        {
+            q: "Renal function in newborn infants is approximately:",
+            options: ["20% of adults", "40% of adults", "60% of adults", "80% of adults"],
+            answer: "40% of adults"
+        },
+        {
+            q: "Which process contributes to renal drug elimination?",
+            options: ["Glomerular filtration", "Tubular secretion", "Tubular reabsorption", "All of the above"],
+            answer: "All of the above"
+        },
+        {
+            q: "The maintenance dose of digoxin is higher in infants because:",
+            options: ["Increased renal clearance", "Higher receptor affinity", "Lower receptor affinity and increased digoxin binding sites", "Increased protein binding"],
+            answer: "Lower receptor affinity and increased digoxin binding sites"
+        },
+        {
+            q: "In pediatric patients with renal failure, dosage requirements of aminoglycosides are generally:",
+            options: ["Increased", "Decreased", "Unchanged", "Doubled"],
+            answer: "Decreased"
+        },
+        {
+            q: "Serum drug concentrations should be monitored closely for:",
+            options: ["Drugs with narrow therapeutic indices", "Drugs with wide therapeutic indices", "OTC drugs only", "Topical medications only"],
+            answer: "Drugs with narrow therapeutic indices"
+        },
+        {
+            q: "In pediatric patients with liver disease, clearance of high hepatic extraction ratio drugs (e.g., morphine, propranolol) is mainly affected by:",
+            options: ["Hepatocellular function", "Hepatic blood flow", "Total body water", "Plasma protein binding"],
+            answer: "Hepatic blood flow"
+        },
+        {
+            q: "Which of the following is a high hepatic extraction ratio drug?",
+            options: ["Acetaminophen", "Theophylline", "Morphine", "Chloramphenicol"],
+            answer: "Morphine"
+        },
+        {
+            q: "Metabolism of low hepatic extraction ratio drugs is influenced mainly by:",
+            options: ["Hepatic blood flow", "Gastric emptying", "Hepatocellular function", "Renal blood flow"],
+            answer: "Hepatocellular function"
+        },
+        {
+            q: "Which drug has a low hepatic extraction ratio?",
+            options: ["Morphine", "Meperidine", "Propranolol", "Acetaminophen"],
+            answer: "Acetaminophen"
+        },
+        {
+            q: "Dosage regimens in pediatric patients:",
+            options: ["Can be extrapolated directly from adults using body weight only", "Should consider pharmacokinetic and pharmacodynamic differences", "Depend only on age", "Depend only on body surface area"],
+            answer: "Should consider pharmacokinetic and pharmacodynamic differences"
+        },
+        {
+            q: "Which of the following is a common cause of disability in the elderly?",
+            options: ["Acute infection", "Chronic conditions", "Trauma", "Poisoning"],
+            answer: "Chronic conditions"
+        },
+        {
+            q: "Which gastrointestinal change occurs with aging?",
+            options: ["Decreased gastric pH", "Increased gastric acid secretion", "Increased gastric pH", "Increased intestinal motility"],
+            answer: "Increased gastric pH"
+        },
+        {
+            q: "Chronic conditions in elderly patients tend to be:",
+            options: ["Less disabling", "More disabling", "Easier to cure", "Self-limiting"],
+            answer: "More disabling"
+        },
+        {
+            q: "Gastric emptying in elderly patients is:",
+            options: ["Accelerated", "Delayed", "Unchanged", "Absent"],
+            answer: "Delayed"
+        },
+        {
+            q: "Total body water in elderly patients is:",
+            options: ["Increased", "Decreased", "Unchanged", "Doubled"],
+            answer: "Decreased"
+        },
+        {
+            q: "Body fat in elderly patients is:",
+            options: ["Increased", "Decreased", "Unchanged", "Absent"],
+            answer: "Increased"
+        },
+        {
+            q: "Which endocrine change is associated with aging?",
+            options: ["Thyroid hypertrophy", "Increased thyroid function", "Thyroid gland atrophy", "Increased estrogen production"],
+            answer: "Thyroid gland atrophy"
+        },
+        {
+            q: "Prostatic hypertrophy in elderly males is mainly due to:",
+            options: ["Estrogen deficiency", "Androgenic hormonal changes", "Thyroid disease", "Diabetes mellitus"],
+            answer: "Androgenic hormonal changes"
+        },
+        {
+            q: "Which cardiovascular change occurs with aging?",
+            options: ["Increased cardiac output", "Increased myocardial sensitivity to β-adrenergic stimulation", "Decreased heart rate", "Increased heart rate"],
+            answer: "Decreased heart rate"
+        },
+        {
+            q: "Liver size in elderly patients is:",
+            options: ["Increased", "Decreased", "Unchanged", "Doubled"],
+            answer: "Decreased"
+        },
+        {
+            q: "Liver blood flow in elderly patients is:",
+            options: ["Increased", "Decreased", "Unchanged", "Variable"],
+            answer: "Decreased"
+        },
+        {
+            q: "Which renal change occurs with aging?",
+            options: ["Increased GFR", "Increased renal blood flow", "Decreased tubular secretory function", "Increased renal mass"],
+            answer: "Decreased tubular secretory function"
+        },
+        {
+            q: "Accommodation of the lens decreases with age causing:",
+            options: ["Myopia", "Far-sightedness", "Cataract", "Blindness"],
+            answer: "Far-sightedness"
+        },
+        {
+            q: "Loss of skeletal bone mass is called:",
+            options: ["Osteomalacia", "Osteoporosis", "Osteosarcoma", "Osteitis"],
+            answer: "Osteoporosis"
+        },
+        {
+            q: "Most drugs are absorbed by:",
+            options: ["Active transport", "Facilitated diffusion", "Passive diffusion", "Pinocytosis"],
+            answer: "Passive diffusion"
+        },
+        {
+            q: "Bioavailability of some drugs may increase in elderly patients because of:",
+            options: ["Increased renal clearance", "Increased first-pass metabolism", "Decreased first-pass metabolism", "Increased protein binding"],
+            answer: "Decreased first-pass metabolism"
+        },
+        {
+            q: "Which drug may show increased bioavailability in elderly patients?",
+            options: ["Propranolol", "Gentamicin", "Digoxin", "Lithium"],
+            answer: "Propranolol"
+        },
+        {
+            q: "Grapefruit juice increases drug bioavailability by:",
+            options: ["Increasing renal clearance", "Inducing CYP450 enzymes", "Inhibiting CYP450 enzymes", "Increasing protein binding"],
+            answer: "Inhibiting CYP450 enzymes"
+        },
+        {
+            q: "The volume of distribution of water-soluble drugs in elderly patients is:",
+            options: ["Increased", "Decreased", "Unchanged", "Doubled"],
+            answer: "Decreased"
+        },
+        {
+            q: "The volume of distribution of lipophilic drugs in elderly patients is:",
+            options: ["Increased", "Decreased", "Unchanged", "Eliminated"],
+            answer: "Increased"
+        },
+        {
+            q: "The main plasma protein that binds acidic drugs is:",
+            options: ["Hemoglobin", "Albumin", "AAG", "Transferrin"],
+            answer: "Albumin"
+        },
+        {
+            q: "Which of the following is an acidic drug?",
+            options: ["Morphine", "Lidocaine", "Warfarin", "Quinidine"],
+            answer: "Warfarin"
+        },
+        {
+            q: "Decreased serum albumin leads to:",
+            options: ["Decreased free fraction of acidic drugs", "Increased free fraction of acidic drugs", "Increased protein binding", "Increased metabolism"],
+            answer: "Increased free fraction of acidic drugs"
+        },
+        {
+            q: "Increased AAG may decrease the free fraction of:",
+            options: ["Warfarin", "Naproxen", "Morphine", "Phenytoin"],
+            answer: "Morphine"
+        },
+        {
+            q: "Which condition may increase AAG levels?",
+            options: ["Burns", "Cancer", "Trauma", "All of the above"],
+            answer: "All of the above"
+        },
+        {
+            q: "Which drug is primarily eliminated by the kidney?",
+            options: ["Atenolol", "Propranolol", "Diazepam", "Morphine"],
+            answer: "Atenolol"
+        },
+        {
+            q: "Age-related reduction in renal clearance is expected with:",
+            options: ["Digoxin", "Lithium", "Aminoglycosides", "All of the above"],
+            answer: "All of the above"
+        },
+        {
+            q: "Which mechanism may explain altered pharmacodynamics in elderly patients?",
+            options: ["Changes in receptor number", "Changes in receptor affinity", "Impaired homeostatic mechanisms", "All of the above"],
+            answer: "All of the above"
+        },
+        {
+            q: "Elderly patients are more sensitive to:",
+            options: ["Benzodiazepines", "Opioids", "Anticoagulants", "All of the above"],
+            answer: "All of the above"
+        },
+        {
+            q: "Which anticoagulants show enhanced responsiveness in elderly patients?",
+            options: ["Aspirin and clopidogrel", "Warfarin and heparin", "Ticagrelor and prasugrel", "Dabigatran and rivaroxaban"],
+            answer: "Warfarin and heparin"
+        },
+        {
+            q: "Elderly patients exhibit decreased responsiveness to:",
+            options: ["β-agonists and β-antagonists", "Opioids", "Benzodiazepines", "Anticoagulants"],
+            answer: "β-agonists and β-antagonists"
+        },
+        {
+            q: "Polypharmacy is defined as:",
+            options: ["Using one medication only", "Concomitant use of multiple drugs", "Drug underuse", "Drug allergy"],
+            answer: "Concomitant use of multiple drugs"
+        },
+        {
+            q: "Polypharmacy increases the risk of:",
+            options: ["Falls", "Cognitive impairment", "Increased healthcare costs", "All of the above"],
+            answer: "All of the above"
+        },
+        {
+            q: "Inappropriate prescribing is:",
+            options: ["Omission of necessary therapy", "Prescribing drugs whose risk outweighs benefit", "Using fewer medications", "Drug non-adherence"],
+            answer: "Prescribing drugs whose risk outweighs benefit"
+        },
+        {
+            q: "Underuse is defined as:",
+            options: ["Use of unnecessary drugs", "Omission of indicated drug therapy", "Medication error", "Polypharmacy"],
+            answer: "Omission of indicated drug therapy"
+        },
+        {
+            q: "Reflex tachycardia associated with vasodilator therapy in elderly patients is often:",
+            options: ["Enhanced", "Unchanged", "Blunted", "Dangerous only in women"],
+            answer: "Blunted"
+        },
+        {
+            q: "Which physicochemical property increases placental drug transfer?",
+            options: ["High molecular weight", "High plasma protein binding", "High lipophilicity", "Ionized state"],
+            answer: "High lipophilicity"
+        },
+        {
+            q: "Which fraction of a drug can cross the placenta?",
+            options: ["Protein-bound fraction", "Ionized fraction", "Free (unbound) fraction", "Metabolized fraction"],
+            answer: "Free (unbound) fraction"
+        },
+        {
+            q: "Warfarin is contraindicated in pregnancy mainly because it is:",
+            options: ["Nephrotoxic", "Teratogenic", "Hepatotoxic", "Ototoxic"],
+            answer: "Teratogenic"
+        }
+    ];
+
+    let state = {
+        total: questionsData.length,
+        answered: 0,
+        correct: 0,
+        wrong: 0,
+        answers: new Array(questionsData.length).fill(null)
+    };
+
+    const quizContainer = document.getElementById('quiz-container');
+    const progressBar = document.getElementById('progress-bar');
+    const answeredCountEl = document.getElementById('answered-count');
+    const correctCountEl = document.getElementById('correct-count');
+    const wrongCountEl = document.getElementById('wrong-count');
+    const finalResultsCard = document.getElementById('final-results');
+
+    function initQuiz() {
+        quizContainer.innerHTML = '';
+        
+        questionsData.forEach((qObj, index) => {
+            const card = document.createElement('div');
+            card.className = 'question-card';
+            
+            const title = document.createElement('div');
+            title.className = 'question-title';
+            title.textContent = `Q${index + 1}: ${qObj.q}`;
+            card.appendChild(title);
+
+            const list = document.createElement('ul');
+            list.className = 'options-list';
+
+            qObj.options.forEach((opt, optIndex) => {
+                const li = document.createElement('li');
+                li.className = 'option-item';
+
+                const label = document.createElement('label');
+                label.className = 'option-label';
+                label.id = `label-q${index}-opt${optIndex}`;
+
+                const radio = document.createElement('input');
+                radio.type = 'radio';
+                radio.name = `q${index}`;
+                radio.value = opt;
+                
+                // استخدام حدث click على الهاتف يكون أحياناً أسرع وأفضل من change
+                radio.addEventListener('click', () => handleAnswer(index, optIndex, opt, qObj.answer));
+
+                const span = document.createElement('span');
+                span.textContent = opt;
+
+                label.appendChild(radio);
+                label.appendChild(span);
+                li.appendChild(label);
+                list.appendChild(li);
+            });
+
+            card.appendChild(list);
+            quizContainer.appendChild(card);
+        });
+
+        updateUI();
+    }
+
+    function handleAnswer(qIndex, selectedOptIndex, selectedValue, correctValue) {
+        if (state.answers[qIndex] !== null) return;
+
+        state.answers[qIndex] = selectedValue;
+        state.answered++;
+
+        const isCorrect = selectedValue === correctValue;
+        
+        if (isCorrect) {
+            state.correct++;
+            document.getElementById(`label-q${qIndex}-opt${selectedOptIndex}`).classList.add('correct');
+        } else {
+            state.wrong++;
+            document.getElementById(`label-q${qIndex}-opt${selectedOptIndex}`).classList.add('wrong');
+            
+            const correctOptIndex = questionsData[qIndex].options.findIndex(o => o === correctValue);
+            if (correctOptIndex !== -1) {
+                document.getElementById(`label-q${qIndex}-opt${correctOptIndex}`).classList.add('correct');
+            }
+        }
+
+        const labels = document.querySelectorAll(`input[name="q${qIndex}"]`);
+        labels.forEach(radio => {
+            radio.disabled = true;
+            radio.parentElement.classList.add('disabled');
+        });
+
+        updateUI();
+
+        if (state.answered === state.total) {
+            showFinalResults();
+        }
+    }
+
+    function updateUI() {
+        const progressPercent = (state.answered / state.total) * 100;
+        progressBar.style.width = `${progressPercent}%`;
+        
+        answeredCountEl.textContent = `الإجابات: ${state.answered} / ${state.total}`;
+        correctCountEl.textContent = `صحيحة: ${state.correct}`;
+        wrongCountEl.textContent = `خاطئة: ${state.wrong}`;
+    }
+
+    function showFinalResults() {
+        finalResultsCard.style.display = 'block';
+        const percentage = Math.round((state.correct / state.total) * 100);
+        
+        document.getElementById('result-percentage').textContent = `${percentage}%`;
+        document.getElementById('final-correct').textContent = state.correct;
+        document.getElementById('final-wrong').textContent = state.wrong;
+        document.getElementById('final-total').textContent = state.total;
+        
+        setTimeout(() => {
+            finalResultsCard.scrollIntoView({ behavior: 'smooth' });
+        }, 300);
+    }
+
+    function restartQuiz() {
+        state = {
+            total: questionsData.length,
+            answered: 0,
+            correct: 0,
+            wrong: 0,
+            answers: new Array(questionsData.length).fill(null)
+        };
+        finalResultsCard.style.display = 'none';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        initQuiz();
+    }
+
+    // لضمان تحميل سكريبت بشكل صحيح على المتصفحات المختلفة
+    document.addEventListener('DOMContentLoaded', initQuiz);
+</script>
+
+</body>
+</html>
